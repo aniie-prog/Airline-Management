@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroDesk — Flight Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+<nav>
+  <div class="logo">Aero<span>Desk</span></div>
+  <div class="nav-time" id="navTime">--:--:-- UTC</div>
+  <div class="nav-status"><div class="dot"></div> System Operational</div>
+</nav>
+
+<div class="modal-overlay" id="flightModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalTitle">Add New Flight</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <div class="modal-field"><label>Flight Number</label><input id="mFlightNum" type="text" placeholder="e.g. AI 101"></div>
+        <div class="modal-field"><label>Airline</label><input id="mAirline" type="text" placeholder="e.g. Air India"></div>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field"><label>Origin (IATA)</label><input id="mOrigin" type="text" maxlength="3" placeholder="DEL"></div>
+        <div class="modal-field"><label>Destination (IATA)</label><input id="mDest" type="text" maxlength="3" placeholder="BOM"></div>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field"><label>Departure Time</label><input id="mDep" type="time"></div>
+        <div class="modal-field"><label>Arrival Time</label><input id="mArr" type="time"></div>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field"><label>Gate</label><input id="mGate" type="text" placeholder="A12"></div>
+        <div class="modal-field"><label>Status</label>
+          <select id="mStatus">
+            <option value="Scheduled">Scheduled</option>
+            <option value="On Time">On Time</option>
+            <option value="Boarding">Boarding</option>
+            <option value="Departed">Departed</option>
+            <option value="Delayed">Delayed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field"><label>Aircraft</label><input id="mAircraft" type="text" placeholder="Boeing 737"></div>
+        <div class="modal-field"><label>Capacity</label><input id="mCapacity" type="number" placeholder="180"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFlight()">Save Flight</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="container">
+  <div class="stats" id="statsRow"></div>
+  <div class="main-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">✈ FLIGHT BOARD</div>
+          <div class="panel-actions">
+            <button class="btn btn-primary" onclick="openModal()">+ Add Flight</button>
+          </div>
+        </div>
+        <div class="tabs">
+          <div class="tab active" data-tab="all" onclick="setTab(this,'all')">All</div>
+          <div class="tab" data-tab="departures" onclick="setTab(this,'departures')">Departures</div>
+          <div class="tab" data-tab="arrivals" onclick="setTab(this,'arrivals')">Arrivals</div>
+          <div class="tab" data-tab="delayed" onclick="setTab(this,'delayed')">Delayed</div>
+        </div>
+        <div class="search-bar">
+          <div class="search-input-wrap">
+            <span class="icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search flight, airline, route…" oninput="renderTable()">
+          </div>
+          <select class="filter" id="statusFilter" onchange="renderTable()">
+            <option value="">All Statuses</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="On Time">On Time</option>
+            <option value="Boarding">Boarding</option>
+            <option value="Departed">Departed</option>
+            <option value="Delayed">Delayed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <select class="filter" id="sortBy" onchange="renderTable()">
+            <option value="dep">Sort: Departure</option>
+            <option value="flight">Sort: Flight No.</option>
+            <option value="airline">Sort: Airline</option>
+            <option value="status">Sort: Status</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flight</th><th>Airline</th><th>Route</th><th>Departure</th>
+                <th>Arrival</th><th>Gate</th><th>Aircraft</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="flightBody"></tbody>
+          </table>
+          <div id="emptyState" class="section-empty" style="display:none">No flights match your search.</div>
+        </div>
+        <div class="pagination">
+          <span id="pageInfo">Showing 0 of 0</span>
+          <div class="page-btns" id="pageBtns"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">🛫 GATE STATUS</div></div>
+        <div class="gate-grid" id="gateGrid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📡 LIVE FEED</div>
+          <button class="btn btn-ghost" style="font-size:0.7rem" onclick="clearNotifs()">Clear</button>
+        </div>
+        <div class="notif-list" id="notifList">
+          <div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:1rem">Listening for events…</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">📊 STATUS BREAKDOWN</div></div>
+        <div style="padding:1rem 1.2rem" id="breakdownList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
